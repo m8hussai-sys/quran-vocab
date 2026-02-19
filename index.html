@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Quran Vocabulary Flashcards</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#0c4a3a">
+    <meta name="description" content="Learn the 500 most common words in the Quran with AI-powered flashcards">
+    
+    <!-- iOS Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Quran Vocab">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' fill='%230c4a3a'/><text x='256' y='320' font-size='280' text-anchor='middle' fill='%23d4af37'>☪</text></svg>">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #0c4a3a 0%, #1a5f4f 50%, #0d3d2f 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+            padding-bottom: 100px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 20px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            margin-bottom: 8px;
+            color: #d4af37;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 14px;
+            color: #e8d7b5;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            text-align: center;
+        }
+
+        .stat-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #d4af37;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #e8d7b5;
+            text-transform: uppercase;
+        }
+
+        .daily-progress {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .daily-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .daily-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #d4af37;
+        }
+
+        .daily-count {
+            font-size: 14px;
+            color: #e8d7b5;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.2);
+            height: 10px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #d4af37 0%, #f4d03f 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 12px;
+            color: #e8d7b5;
+        }
+
+        .streak-banner {
+            background: linear-gradient(135deg, #d4af37 0%, #f4d03f 100%);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #0c4a3a;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        }
+
+        .streak-banner .big {
+            font-size: 24px;
+            margin: 0 5px;
+        }
+
+        .mode-selector {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .mode-label {
+            font-size: 14px;
+            color: #e8d7b5;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .mode-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid #d4af37;
+            color: #e8d7b5;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn.active {
+            background: #d4af37;
+            color: #0c4a3a;
+        }
+
+        .flashcard-container {
+            perspective: 1000px;
+            margin-bottom: 30px;
+        }
+
+        .flashcard {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f8f8 100%);
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            border: 3px solid #d4af37;
+        }
+
+        .card-number {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: #0c4a3a;
+            color: #d4af37;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .difficulty-badge {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .difficulty-new {
+            background: #2196F3;
+            color: white;
+        }
+
+        .difficulty-learning {
+            background: #FF9800;
+            color: white;
+        }
+
+        .difficulty-mastered {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .difficulty-review {
+            background: #9C27B0;
+            color: white;
+        }
+
+        .arabic-word {
+            font-size: 48px;
+            font-weight: bold;
+            color: #0c4a3a;
+            margin-bottom: 15px;
+            direction: rtl;
+            font-family: 'Traditional Arabic', 'Arial Unicode MS', sans-serif;
+            text-align: center;
+        }
+
+        .transliteration {
+            font-size: 20px;
+            color: #1a5f4f;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+
+        .question-text {
+            font-size: 16px;
+            color: #555;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .choice-btn {
+            background: #ffffff;
+            border: 2px solid #d4af37;
+            padding: 18px 24px;
+            border-radius: 15px;
+            font-size: 16px;
+            color: #0c4a3a;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-weight: 500;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .choice-btn:hover {
+            background: #f8f4e6;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+        }
+
+        .choice-btn:active {
+            transform: translateY(0);
+        }
+
+        .choice-btn.correct {
+            background: #4caf50;
+            border-color: #4caf50;
+            color: white;
+            animation: correctPulse 0.5s ease;
+        }
+
+        .choice-btn.incorrect {
+            background: #f44336;
+            border-color: #f44336;
+            color: white;
+            animation: shake 0.5s ease;
+        }
+
+        .choice-btn.disabled {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .feedback {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feedback.correct {
+            border-left: 5px solid #4caf50;
+        }
+
+        .feedback.incorrect {
+            border-left: 5px solid #f44336;
+        }
+
+        .feedback-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .feedback-text {
+            font-size: 18px;
+            color: #0c4a3a;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .feedback-details {
+            font-size: 14px;
+            color: #555;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #d4af37 0%, #c29d2f 100%);
+            color: #0c4a3a;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+        }
+
+        .next-btn:active {
+            transform: translateY(0);
+        }
+
+        .completion-screen {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f8f8 100%);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            border: 3px solid #d4af37;
+            display: none;
+        }
+
+        .completion-screen.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        .completion-icon {
+            font-size: 72px;
+            margin-bottom: 20px;
+        }
+
+        .completion-title {
+            font-size: 28px;
+            color: #0c4a3a;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .completion-score {
+            font-size: 48px;
+            color: #d4af37;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .completion-message {
+            font-size: 16px;
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+        .completion-stats {
+            background: #f8f8f8;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .completion-stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .completion-stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #0c4a3a 0%, #1a5f4f 100%);
+            color: #d4af37;
+            border: 2px solid #d4af37;
+            padding: 16px 40px;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        @media (max-width: 480px) {
+            .arabic-word {
+                font-size: 40px;
+            }
+            
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>☪ Quran Vocabulary</h1>
+            <p>AI-Powered Learning System</p>
+        </div>
+
+        <div class="streak-banner" id="streakBanner">
+            🔥 <span class="big" id="streakDays">0</span> Day Streak!
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-value" id="totalScore">0%</div>
+                <div class="stat-label">Accuracy</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⭐</div>
+                <div class="stat-value" id="masteredCount">0</div>
+                <div class="stat-label">Mastered</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📚</div>
+                <div class="stat-value" id="totalLearned">0</div>
+                <div class="stat-label">Learned</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-value" id="weeklyGoal">0/25</div>
+                <div class="stat-label">Today</div>
+            </div>
+        </div>
+
+        <div class="daily-progress">
+            <div class="daily-header">
+                <div class="daily-title">Daily Progress</div>
+                <div class="daily-count" id="dailyCount">0/25 words</div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="dailyProgressFill"></div>
+            </div>
+            <div class="progress-text" id="dailyProgressText">Complete today's set to maintain your streak!</div>
+        </div>
+
+        <div class="mode-selector">
+            <div class="mode-label">Select Quiz Mode</div>
+            <div class="mode-buttons">
+                <button class="mode-btn active" data-mode="meaning">Arabic → English</button>
+                <button class="mode-btn" data-mode="arabic">English → Arabic</button>
+            </div>
+        </div>
+
+        <div class="flashcard-container">
+            <div class="flashcard" id="flashcard">
+                <div class="difficulty-badge difficulty-new" id="difficultyBadge">New</div>
+                <div class="card-number" id="cardNumber">1/25</div>
+                <div class="arabic-word" id="arabicWord">اللَّهُ</div>
+                <div class="transliteration" id="transliteration">Allah</div>
+                <div class="question-text" id="questionText">What does this word mean?</div>
+            </div>
+        </div>
+
+        <div class="feedback" id="feedback">
+            <div class="feedback-icon" id="feedbackIcon">✓</div>
+            <div class="feedback-text" id="feedbackText">Correct!</div>
+            <div class="feedback-details" id="feedbackDetails"></div>
+        </div>
+
+        <div class="choices" id="choices"></div>
+
+        <button class="next-btn" id="nextBtn" style="display: none;">Next Question →</button>
+
+        <div class="completion-screen" id="completionScreen">
+            <div class="completion-icon" id="completionIcon">🎉</div>
+            <div class="completion-title" id="completionTitle">Daily Set Complete!</div>
+            <div class="completion-score" id="finalScore">0%</div>
+            <div class="completion-message" id="completionMessage"></div>
+            <div class="completion-stats">
+                <div class="completion-stat-row">
+                    <span>Correct Answers:</span>
+                    <span id="finalCorrect" style="color: #4CAF50; font-weight: bold;">0</span>
+                </div>
+                <div class="completion-stat-row">
+                    <span>Incorrect Answers:</span>
+                    <span id="finalIncorrect" style="color: #f44336; font-weight: bold;">0</span>
+                </div>
+                <div class="completion-stat-row">
+                    <span>New Words Learned:</span>
+                    <span id="finalNewWords" style="color: #2196F3; font-weight: bold;">0</span>
+                </div>
+                <div class="completion-stat-row">
+                    <span>Words to Review:</span>
+                    <span id="finalReviewWords" style="color: #FF9800; font-weight: bold;">0</span>
+                </div>
+            </div>
+            <button class="restart-btn" onclick="goToHome()">Back to Home</button>
+        </div>
+    </div>
+
+    <script>
+        const quranWords = [
+            { rank: 1, arabic: "اللَّهُ", transliteration: "Allah", translation: "God, Allah", type: "noun", frequency: 2699 },
+            { rank: 2, arabic: "رَبّ", transliteration: "Rabb", translation: "Lord", type: "noun", frequency: 980 },
+            { rank: 3, arabic: "قَالَ", transliteration: "Qāla", translation: "He said", type: "verb", frequency: 1722 },
+            { rank: 4, arabic: "النَّاس", transliteration: "An-Nās", translation: "The people", type: "noun", frequency: 241 },
+            { rank: 5, arabic: "مِن", transliteration: "Min", translation: "From", type: "particle", frequency: 3226 },
+            { rank: 6, arabic: "إِلَى", transliteration: "Ilā", translation: "To", type: "particle", frequency: 742 },
+            { rank: 7, arabic: "فِي", transliteration: "Fī", translation: "In", type: "particle", frequency: 1701 },
+            { rank: 8, arabic: "مَا", transliteration: "Mā", translation: "What", type: "particle", frequency: 2107 },
+            { rank: 9, arabic: "عَلَى", transliteration: "ʿAlā", translation: "On", type: "particle", frequency: 1902 },
+            { rank: 10, arabic: "الَّذِينَ", transliteration: "Alladhīna", translation: "Those who", type: "particle", frequency: 1261 },
+            { rank: 11, arabic: "كَانَ", transliteration: "Kāna", translation: "Was", type: "verb", frequency: 1358 },
+            { rank: 12, arabic: "ذَلِكَ", transliteration: "Dhālika", translation: "That", type: "particle", frequency: 1008 },
+            { rank: 13, arabic: "آمَنَ", transliteration: "Āmana", translation: "Believed", type: "verb", frequency: 537 },
+            { rank: 14, arabic: "يَوْم", transliteration: "Yawm", translation: "Day", type: "noun", frequency: 405 },
+            { rank: 15, arabic: "شَيْء", transliteration: "Shay'", translation: "Thing", type: "noun", frequency: 336 },
+            { rank: 16, arabic: "أَرْض", transliteration: "Arḍ", translation: "Earth", type: "noun", frequency: 461 },
+            { rank: 17, arabic: "سَمَاء", transliteration: "Samā'", translation: "Heaven", type: "noun", frequency: 310 },
+            { rank: 18, arabic: "كَافِر", transliteration: "Kāfir", translation: "Disbeliever", type: "noun", frequency: 289 },
+            { rank: 19, arabic: "عَمِلَ", transliteration: "ʿAmila", translation: "Did", type: "verb", frequency: 359 },
+            { rank: 20, arabic: "كِتَاب", transliteration: "Kitāb", translation: "Book", type: "noun", frequency: 261 },
+            { rank: 21, arabic: "رَسُول", transliteration: "Rasūl", translation: "Messenger", type: "noun", frequency: 332 },
+            { rank: 22, arabic: "مُؤْمِن", transliteration: "Mu'min", translation: "Believer", type: "noun", frequency: 231 },
+            { rank: 23, arabic: "قَوْم", transliteration: "Qawm", translation: "People", type: "noun", frequency: 383 },
+            { rank: 24, arabic: "جَعَلَ", transliteration: "Jaʿala", translation: "Made", type: "verb", frequency: 357 },
+            { rank: 25, arabic: "آيَة", transliteration: "Āya", translation: "Sign", type: "noun", frequency: 382 },
+            { rank: 26, arabic: "عَلِيم", transliteration: "ʿAlīm", translation: "All-Knowing", type: "noun", frequency: 157 },
+            { rank: 27, arabic: "حَكِيم", transliteration: "Ḥakīm", translation: "All-Wise", type: "noun", frequency: 97 },
+            { rank: 28, arabic: "رَحْمَة", transliteration: "Raḥma", translation: "Mercy", type: "noun", frequency: 114 },
+            { rank: 29, arabic: "عَذَاب", transliteration: "ʿAdhāb", translation: "Punishment", type: "noun", frequency: 373 },
+            { rank: 30, arabic: "نَار", transliteration: "Nār", translation: "Fire", type: "noun", frequency: 145 },
+            { rank: 31, arabic: "جَنَّة", transliteration: "Janna", translation: "Paradise", type: "noun", frequency: 147 },
+            { rank: 32, arabic: "كَبِير", transliteration: "Kabīr", translation: "Great", type: "noun", frequency: 106 },
+            { rank: 33, arabic: "قَدِير", transliteration: "Qadīr", translation: "All-Powerful", type: "noun", frequency: 45 },
+            { rank: 34, arabic: "رَحِيم", transliteration: "Raḥīm", translation: "Most Merciful", type: "noun", frequency: 114 },
+            { rank: 35, arabic: "غَفُور", transliteration: "Ghafūr", translation: "Most Forgiving", type: "noun", frequency: 91 },
+            { rank: 36, arabic: "عَزِيز", transliteration: "ʿAzīz", translation: "Almighty", type: "noun", frequency: 92 },
+            { rank: 37, arabic: "خَلَقَ", transliteration: "Khalaqa", translation: "Created", type: "verb", frequency: 261 },
+            { rank: 38, arabic: "نَزَلَ", transliteration: "Nazala", translation: "Sent down", type: "verb", frequency: 293 },
+            { rank: 39, arabic: "أَهْل", transliteration: "Ahl", translation: "Family", type: "noun", frequency: 127 },
+            { rank: 40, arabic: "حَقّ", transliteration: "Ḥaqq", translation: "Truth", type: "noun", frequency: 287 },
+            { rank: 41, arabic: "بَاطِل", transliteration: "Bāṭil", translation: "Falsehood", type: "noun", frequency: 36 },
+            { rank: 42, arabic: "نَبِيّ", transliteration: "Nabī", translation: "Prophet", type: "noun", frequency: 75 },
+            { rank: 43, arabic: "مَلَك", transliteration: "Malak", translation: "Angel", type: "noun", frequency: 88 },
+            { rank: 44, arabic: "شَيْطَان", transliteration: "Shayṭān", translation: "Satan", type: "noun", frequency: 88 },
+            { rank: 45, arabic: "آدَم", transliteration: "Ādam", translation: "Adam", type: "noun", frequency: 25 },
+            { rank: 46, arabic: "مُوسَى", transliteration: "Mūsā", translation: "Moses", type: "noun", frequency: 136 },
+            { rank: 47, arabic: "عِيسَى", transliteration: "ʿĪsā", translation: "Jesus", type: "noun", frequency: 25 },
+            { rank: 48, arabic: "إِبْرَاهِيم", transliteration: "Ibrāhīm", translation: "Abraham", type: "noun", frequency: 69 },
+            { rank: 49, arabic: "نُوح", transliteration: "Nūḥ", translation: "Noah", type: "noun", frequency: 43 },
+            { rank: 50, arabic: "صَلَاة", transliteration: "Ṣalāh", translation: "Prayer", type: "noun", frequency: 99 },
+            { rank: 51, arabic: "زَكَاة", transliteration: "Zakāh", translation: "Charity", type: "noun", frequency: 30 },
+            { rank: 52, arabic: "صَبْر", transliteration: "Ṣabr", translation: "Patience", type: "noun", frequency: 103 },
+            { rank: 53, arabic: "شُكْر", transliteration: "Shukr", translation: "Gratitude", type: "noun", frequency: 75 },
+            { rank: 54, arabic: "تَوْبَة", transliteration: "Tawba", translation: "Repentance", type: "noun", frequency: 17 },
+            { rank: 55, arabic: "إِيمَان", transliteration: "Īmān", translation: "Faith", type: "noun", frequency: 45 },
+            { rank: 56, arabic: "هُدَى", transliteration: "Hudā", translation: "Guidance", type: "noun", frequency: 79 },
+            { rank: 57, arabic: "نُور", transliteration: "Nūr", translation: "Light", type: "noun", frequency: 49 },
+            { rank: 58, arabic: "ظُلْمَة", transliteration: "Ẓulma", translation: "Darkness", type: "noun", frequency: 23 },
+            { rank: 59, arabic: "حَيَاة", transliteration: "Ḥayāh", translation: "Life", type: "noun", frequency: 71 },
+            { rank: 60, arabic: "مَوْت", transliteration: "Mawt", translation: "Death", type: "noun", frequency: 165 },
+            { rank: 61, arabic: "خَيْر", transliteration: "Khayr", translation: "Good", type: "noun", frequency: 180 },
+            { rank: 62, arabic: "شَرّ", transliteration: "Sharr", translation: "Evil", type: "noun", frequency: 56 },
+            { rank: 63, arabic: "قُرْآن", transliteration: "Qur'ān", translation: "Quran", type: "noun", frequency: 68 },
+            { rank: 64, arabic: "ذِكْر", transliteration: "Dhikr", translation: "Remembrance", type: "noun", frequency: 269 },
+            { rank: 65, arabic: "حِكْمَة", transliteration: "Ḥikma", translation: "Wisdom", type: "noun", frequency: 20 },
+            { rank: 66, arabic: "سَمِيع", transliteration: "Samīʿ", translation: "All-Hearing", type: "noun", frequency: 45 },
+            { rank: 67, arabic: "بَصِير", transliteration: "Baṣīr", translation: "All-Seeing", type: "noun", frequency: 42 },
+            { rank: 68, arabic: "قَرِيب", transliteration: "Qarīb", translation: "Near", type: "noun", frequency: 11 },
+            { rank: 69, arabic: "وَلِيّ", transliteration: "Walī", translation: "Protector", type: "noun", frequency: 123 },
+            { rank: 70, arabic: "نَصِير", transliteration: "Naṣīr", translation: "Helper", type: "noun", frequency: 20 },
+            { rank: 71, arabic: "حَيّ", transliteration: "Ḥayy", translation: "Ever-Living", type: "noun", frequency: 5 },
+            { rank: 72, arabic: "قَيُّوم", transliteration: "Qayyūm", translation: "Self-Sustaining", type: "noun", frequency: 3 },
+            { rank: 73, arabic: "عَلِيّ", transliteration: "ʿAlī", translation: "Most High", type: "noun", frequency: 8 },
+            { rank: 74, arabic: "مَلِك", transliteration: "Malik", translation: "King", type: "noun", frequency: 5 },
+            { rank: 75, arabic: "قُدُّوس", transliteration: "Quddūs", translation: "Holy", type: "noun", frequency: 2 },
+            { rank: 76, arabic: "سَلَام", transliteration: "Salām", translation: "Peace", type: "noun", frequency: 50 },
+            { rank: 77, arabic: "خَالِق", transliteration: "Khāliq", translation: "Creator", type: "noun", frequency: 8 },
+            { rank: 78, arabic: "رَزَقَ", transliteration: "Razaqa", translation: "Provided", type: "verb", frequency: 123 },
+            { rank: 79, arabic: "رِزْق", transliteration: "Rizq", translation: "Provision", type: "noun", frequency: 127 },
+            { rank: 80, arabic: "عَبَدَ", transliteration: "ʿAbada", translation: "Worshipped", type: "verb", frequency: 275 },
+            { rank: 81, arabic: "عِبَادَة", transliteration: "ʿIbāda", translation: "Worship", type: "noun", frequency: 11 },
+            { rank: 82, arabic: "سَجَدَ", transliteration: "Sajada", translation: "Prostrated", type: "verb", frequency: 92 },
+            { rank: 83, arabic: "دَعَا", transliteration: "Daʿā", translation: "Called", type: "verb", frequency: 213 },
+            { rank: 84, arabic: "دُعَاء", transliteration: "Duʿā'", translation: "Prayer", type: "noun", frequency: 13 },
+            { rank: 85, arabic: "ذَكَرَ", transliteration: "Dhakara", translation: "Remembered", type: "verb", frequency: 292 },
+            { rank: 86, arabic: "نَسِيَ", transliteration: "Nasiya", translation: "Forgot", type: "verb", frequency: 46 },
+            { rank: 87, arabic: "شَكَرَ", transliteration: "Shakara", translation: "Thanked", type: "verb", frequency: 75 },
+            { rank: 88, arabic: "كَفَرَ", transliteration: "Kafara", translation: "Disbelieved", type: "verb", frequency: 525 },
+            { rank: 89, arabic: "صَدَقَ", transliteration: "Ṣadaqa", translation: "Was truthful", type: "verb", frequency: 155 },
+            { rank: 90, arabic: "كَذَبَ", transliteration: "Kadhaba", translation: "Lied", type: "verb", frequency: 181 },
+            { rank: 91, arabic: "صِدْق", transliteration: "Ṣidq", translation: "Truth", type: "noun", frequency: 154 },
+            { rank: 92, arabic: "كَذِب", transliteration: "Kadhib", translation: "Lie", type: "noun", frequency: 76 },
+            { rank: 93, arabic: "أَمَرَ", transliteration: "Amara", translation: "Commanded", type: "verb", frequency: 294 },
+            { rank: 94, arabic: "نَهَى", transliteration: "Nahā", translation: "Forbade", type: "verb", frequency: 49 },
+            { rank: 95, arabic: "أَمْر", transliteration: "Amr", translation: "Command", type: "noun", frequency: 255 },
+            { rank: 96, arabic: "أَطَاعَ", transliteration: "Aṭāʿa", translation: "Obeyed", type: "verb", frequency: 138 },
+            { rank: 97, arabic: "عَصَى", transliteration: "ʿAṣā", translation: "Disobeyed", type: "verb", frequency: 45 },
+            { rank: 98, arabic: "حَرَّمَ", transliteration: "Ḥarrama", translation: "Prohibited", type: "verb", frequency: 79 },
+            { rank: 99, arabic: "نَفْس", transliteration: "Nafs", translation: "Soul", type: "noun", frequency: 298 },
+            { rank: 100, arabic: "رُوح", transliteration: "Rūḥ", translation: "Spirit", type: "noun", frequency: 21 },
+            { rank: 101, arabic: "قَلْب", transliteration: "Qalb", translation: "Heart", type: "noun", frequency: 168 },
+            { rank: 102, arabic: "عَيْن", transliteration: "ʿAyn", translation: "Eye", type: "noun", frequency: 58 },
+            { rank: 103, arabic: "أُذُن", transliteration: "Udhun", translation: "Ear", type: "noun", frequency: 18 },
+            { rank: 104, arabic: "لِسَان", transliteration: "Lisān", translation: "Tongue", type: "noun", frequency: 25 },
+            { rank: 105, arabic: "يَد", transliteration: "Yad", translation: "Hand", type: "noun", frequency: 120 },
+            { rank: 106, arabic: "وَجْه", transliteration: "Wajh", translation: "Face", type: "noun", frequency: 72 },
+            { rank: 107, arabic: "أَب", transliteration: "Ab", translation: "Father", type: "noun", frequency: 108 },
+            { rank: 108, arabic: "أُمّ", transliteration: "Umm", translation: "Mother", type: "noun", frequency: 35 },
+            { rank: 109, arabic: "اِبْن", transliteration: "Ibn", translation: "Son", type: "noun", frequency: 170 },
+            { rank: 110, arabic: "أَخ", transliteration: "Akh", translation: "Brother", type: "noun", frequency: 112 },
+            { rank: 111, arabic: "زَوْج", transliteration: "Zawj", translation: "Spouse", type: "noun", frequency: 81 },
+            { rank: 112, arabic: "وَلَد", transliteration: "Walad", translation: "Child", type: "noun", frequency: 91 },
+            { rank: 113, arabic: "رَجُل", transliteration: "Rajul", translation: "Man", type: "noun", frequency: 57 },
+            { rank: 114, arabic: "اِمْرَأَة", transliteration: "Imra'a", translation: "Woman", type: "noun", frequency: 60 },
+            { rank: 115, arabic: "بَيْت", transliteration: "Bayt", translation: "House", type: "noun", frequency: 56 },
+            { rank: 116, arabic: "مَدِينَة", transliteration: "Madīna", translation: "City", type: "noun", frequency: 14 },
+            { rank: 117, arabic: "قَرْيَة", transliteration: "Qarya", translation: "Town", type: "noun", frequency: 56 },
+            { rank: 118, arabic: "بَحْر", transliteration: "Baḥr", translation: "Sea", type: "noun", frequency: 41 },
+            { rank: 119, arabic: "نَهْر", transliteration: "Nahr", translation: "River", type: "noun", frequency: 51 },
+            { rank: 120, arabic: "جَبَل", transliteration: "Jabal", translation: "Mountain", type: "noun", frequency: 39 },
+            { rank: 121, arabic: "شَجَرَة", transliteration: "Shajara", translation: "Tree", type: "noun", frequency: 26 },
+            { rank: 122, arabic: "ثَمَر", transliteration: "Thamar", translation: "Fruit", type: "noun", frequency: 44 },
+            { rank: 123, arabic: "مَاء", transliteration: "Mā'", translation: "Water", type: "noun", frequency: 63 },
+            { rank: 124, arabic: "رِيح", transliteration: "Rīḥ", translation: "Wind", type: "noun", frequency: 29 },
+            { rank: 125, arabic: "مَطَر", transliteration: "Maṭar", translation: "Rain", type: "noun", frequency: 28 },
+            { rank: 126, arabic: "شَمْس", transliteration: "Shams", translation: "Sun", type: "noun", frequency: 33 },
+            { rank: 127, arabic: "قَمَر", transliteration: "Qamar", translation: "Moon", type: "noun", frequency: 27 },
+            { rank: 128, arabic: "نَجْم", transliteration: "Najm", translation: "Star", type: "noun", frequency: 13 },
+            { rank: 129, arabic: "لَيْل", transliteration: "Layl", translation: "Night", type: "noun", frequency: 92 },
+            { rank: 130, arabic: "نَهَار", transliteration: "Nahār", translation: "Day", type: "noun", frequency: 57 },
+            { rank: 131, arabic: "سَنَة", transliteration: "Sana", translation: "Year", type: "noun", frequency: 19 },
+            { rank: 132, arabic: "شَهْر", transliteration: "Shahr", translation: "Month", type: "noun", frequency: 20 },
+            { rank: 133, arabic: "وَقْت", transliteration: "Waqt", translation: "Time", type: "noun", frequency: 11 },
+            { rank: 134, arabic: "سَاعَة", transliteration: "Sāʿa", translation: "Hour", type: "noun", frequency: 48 },
+            { rank: 135, arabic: "قِيَامَة", transliteration: "Qiyāma", translation: "Resurrection", type: "noun", frequency: 70 },
+            { rank: 136, arabic: "بَعْث", transliteration: "Baʿth", translation: "Resurrection", type: "noun", frequency: 66 },
+            { rank: 137, arabic: "حِسَاب", transliteration: "Ḥisāb", translation: "Reckoning", type: "noun", frequency: 102 },
+            { rank: 138, arabic: "مِيزَان", transliteration: "Mīzān", translation: "Balance", type: "noun", frequency: 23 },
+            { rank: 139, arabic: "صِرَاط", transliteration: "Ṣirāṭ", translation: "Path", type: "noun", frequency: 46 },
+            { rank: 140, arabic: "جَهَنَّم", transliteration: "Jahannam", translation: "Hell", type: "noun", frequency: 77 },
+            { rank: 141, arabic: "نَعِيم", transliteration: "Naʿīm", translation: "Bliss", type: "noun", frequency: 15 },
+            { rank: 142, arabic: "ذَهَب", transliteration: "Dhahab", translation: "Gold", type: "noun", frequency: 8 },
+            { rank: 143, arabic: "فِضَّة", transliteration: "Fiḍḍa", translation: "Silver", type: "noun", frequency: 6 },
+            { rank: 144, arabic: "لُؤْلُؤ", transliteration: "Lu'lu'", translation: "Pearl", type: "noun", frequency: 9 },
+            { rank: 145, arabic: "طَعَام", transliteration: "Ṭaʿām", translation: "Food", type: "noun", frequency: 48 },
+            { rank: 146, arabic: "شَرَاب", transliteration: "Sharāb", translation: "Drink", type: "noun", frequency: 34 },
+            { rank: 147, arabic: "لَبَن", transliteration: "Laban", translation: "Milk", type: "noun", frequency: 6 },
+            { rank: 148, arabic: "عَسَل", transliteration: "ʿAsal", translation: "Honey", type: "noun", frequency: 2 },
+            { rank: 149, arabic: "نَخْل", transliteration: "Nakhl", translation: "Palm tree", type: "noun", frequency: 20 },
+            { rank: 150, arabic: "عِنَب", transliteration: "ʿInab", translation: "Grapes", type: "noun", frequency: 11 },
+            { rank: 151, arabic: "زَيْتُون", transliteration: "Zaytūn", translation: "Olive", type: "noun", frequency: 7 },
+            { rank: 152, arabic: "حَجَر", transliteration: "Ḥajar", translation: "Stone", type: "noun", frequency: 10 },
+            { rank: 153, arabic: "تُرَاب", transliteration: "Turāb", translation: "Dust", type: "noun", frequency: 17 },
+            { rank: 154, arabic: "طِين", transliteration: "Ṭīn", translation: "Clay", type: "noun", frequency: 13 },
+            { rank: 155, arabic: "حَدِيد", transliteration: "Ḥadīd", translation: "Iron", type: "noun", frequency: 1 },
+            { rank: 156, arabic: "جُنُود", transliteration: "Junūd", translation: "Soldiers", type: "noun", frequency: 58 },
+            { rank: 157, arabic: "حَرْب", transliteration: "Ḥarb", translation: "War", type: "noun", frequency: 6 },
+            { rank: 158, arabic: "قِتَال", transliteration: "Qitāl", translation: "Fighting", type: "noun", frequency: 11 },
+            { rank: 159, arabic: "جِهَاد", transliteration: "Jihād", translation: "Struggle", type: "noun", frequency: 41 },
+            { rank: 160, arabic: "صُلْح", transliteration: "Ṣulḥ", translation: "Peace", type: "noun", frequency: 3 },
+            { rank: 161, arabic: "نَصْر", transliteration: "Naṣr", translation: "Victory", type: "noun", frequency: 158 },
+            { rank: 162, arabic: "فَتْح", transliteration: "Fatḥ", translation: "Conquest", type: "noun", frequency: 34 },
+            { rank: 163, arabic: "مَال", transliteration: "Māl", translation: "Wealth", type: "noun", frequency: 86 },
+            { rank: 164, arabic: "تِجَارَة", transliteration: "Tijāra", translation: "Trade", type: "noun", frequency: 9 },
+            { rank: 165, arabic: "صَدَقَة", transliteration: "Ṣadaqa", translation: "Charity", type: "noun", frequency: 12 },
+            { rank: 166, arabic: "إِنْفَاق", transliteration: "Infāq", translation: "Spending", type: "noun", frequency: 73 },
+            { rank: 167, arabic: "يَتِيم", transliteration: "Yatīm", translation: "Orphan", type: "noun", frequency: 23 },
+            { rank: 168, arabic: "مِسْكِين", transliteration: "Miskīn", translation: "Poor person", type: "noun", frequency: 25 },
+            { rank: 169, arabic: "جَار", transliteration: "Jār", translation: "Neighbor", type: "noun", frequency: 2 },
+            { rank: 170, arabic: "قَرَابَة", transliteration: "Qarāba", translation: "Kinship", type: "noun", frequency: 37 },
+            { rank: 171, arabic: "ذُرِّيَّة", transliteration: "Dhurriyya", translation: "Offspring", type: "noun", frequency: 32 },
+            { rank: 172, arabic: "أُمَّة", transliteration: "Umma", translation: "Nation", type: "noun", frequency: 64 },
+            { rank: 173, arabic: "عَدْل", transliteration: "ʿAdl", translation: "Justice", type: "noun", frequency: 28 },
+            { rank: 174, arabic: "ظُلْم", transliteration: "Ẓulm", translation: "Injustice", type: "noun", frequency: 315 },
+            { rank: 175, arabic: "فَضْل", transliteration: "Faḍl", translation: "Grace", type: "noun", frequency: 103 },
+            { rank: 176, arabic: "إِحْسَان", transliteration: "Iḥsān", translation: "Excellence", type: "noun", frequency: 194 },
+            { rank: 177, arabic: "غَضَب", transliteration: "Ghaḍab", translation: "Anger", type: "noun", frequency: 30 },
+            { rank: 178, arabic: "رِضَا", transliteration: "Riḍā", translation: "Pleasure", type: "noun", frequency: 73 },
+            { rank: 179, arabic: "حُبّ", transliteration: "Ḥubb", translation: "Love", type: "noun", frequency: 83 },
+            { rank: 180, arabic: "خَوْف", transliteration: "Khawf", translation: "Fear", type: "noun", frequency: 124 },
+            { rank: 181, arabic: "أَمْن", transliteration: "Amn", translation: "Security", type: "noun", frequency: 43 },
+            { rank: 182, arabic: "فَرَح", transliteration: "Faraḥ", translation: "Joy", type: "noun", frequency: 26 },
+            { rank: 183, arabic: "حُزْن", transliteration: "Ḥuzn", translation: "Sadness", type: "noun", frequency: 38 },
+            { rank: 184, arabic: "يَقِين", transliteration: "Yaqīn", translation: "Certainty", type: "noun", frequency: 32 },
+            { rank: 185, arabic: "شَكّ", transliteration: "Shakk", translation: "Doubt", type: "noun", frequency: 28 },
+            { rank: 186, arabic: "ظَنّ", transliteration: "Ẓann", translation: "Assumption", type: "noun", frequency: 66 },
+            { rank: 187, arabic: "عِلْم", transliteration: "ʿIlm", translation: "Knowledge", type: "noun", frequency: 854 },
+            { rank: 188, arabic: "جَهْل", transliteration: "Jahl", translation: "Ignorance", type: "noun", frequency: 24 },
+            { rank: 189, arabic: "فِقْه", transliteration: "Fiqh", translation: "Understanding", type: "noun", frequency: 20 },
+            { rank: 190, arabic: "تَفَكُّر", transliteration: "Tafakkur", translation: "Reflection", type: "noun", frequency: 18 },
+            { rank: 191, arabic: "عِبْرَة", transliteration: "ʿIbra", translation: "Lesson", type: "noun", frequency: 14 },
+            { rank: 192, arabic: "بُرْهَان", transliteration: "Burhān", translation: "Proof", type: "noun", frequency: 8 },
+            { rank: 193, arabic: "حُجَّة", transliteration: "Ḥujja", translation: "Argument", type: "noun", frequency: 16 },
+            { rank: 194, arabic: "نَجَاة", transliteration: "Najāh", translation: "Salvation", type: "noun", frequency: 44 },
+            { rank: 195, arabic: "هَلَاك", transliteration: "Halāk", translation: "Destruction", type: "noun", frequency: 49 },
+            { rank: 196, arabic: "فَوْز", transliteration: "Fawz", translation: "Success", type: "noun", frequency: 29 },
+            { rank: 197, arabic: "خُسْر", transliteration: "Khusr", translation: "Loss", type: "noun", frequency: 64 },
+            { rank: 198, arabic: "نَفْع", transliteration: "Nafʿ", translation: "Benefit", type: "noun", frequency: 50 },
+            { rank: 199, arabic: "ضَرَر", transliteration: "Ḍarar", translation: "Harm", type: "noun", frequency: 49 },
+            { rank: 200, arabic: "صَالِح", transliteration: "Ṣāliḥ", translation: "Righteous", type: "noun", frequency: 180 },
+            { rank: 201, arabic: "إِصْلَاح", transliteration: "Iṣlāḥ", translation: "Reform", type: "noun", frequency: 47 },
+            { rank: 202, arabic: "فَسَاد", transliteration: "Fasād", translation: "Corruption", type: "noun", frequency: 50 },
+            { rank: 203, arabic: "تَقْوَى", transliteration: "Taqwā", translation: "Piety", type: "noun", frequency: 258 },
+            { rank: 204, arabic: "بِرّ", transliteration: "Birr", translation: "Righteousness", type: "noun", frequency: 20 },
+            { rank: 205, arabic: "إِثْم", transliteration: "Ithm", translation: "Sin", type: "noun", frequency: 48 },
+            { rank: 206, arabic: "ذَنْب", transliteration: "Dhanb", translation: "Sin", type: "noun", frequency: 38 },
+            { rank: 207, arabic: "خَطِيئَة", transliteration: "Khaṭī'a", translation: "Sin", type: "noun", frequency: 49 },
+            { rank: 208, arabic: "سَيِّئَة", transliteration: "Sayyi'a", translation: "Evil deed", type: "noun", frequency: 167 },
+            { rank: 209, arabic: "حَسَنَة", transliteration: "Ḥasana", translation: "Good deed", type: "noun", frequency: 180 },
+            { rank: 210, arabic: "ثَوَاب", transliteration: "Thawāb", translation: "Reward", type: "noun", frequency: 13 },
+            { rank: 211, arabic: "عِقَاب", transliteration: "ʿIqāb", translation: "Punishment", type: "noun", frequency: 14 },
+            { rank: 212, arabic: "أَجْر", transliteration: "Ajr", translation: "Reward", type: "noun", frequency: 107 },
+            { rank: 213, arabic: "جَزَاء", transliteration: "Jazā'", translation: "Recompense", type: "noun", frequency: 117 },
+            { rank: 214, arabic: "مَغْفِرَة", transliteration: "Maghfira", translation: "Forgiveness", type: "noun", frequency: 234 },
+            { rank: 215, arabic: "عَفْو", transliteration: "ʿAfw", translation: "Pardon", type: "noun", frequency: 35 },
+            { rank: 216, arabic: "تَوَكُّل", transliteration: "Tawakkul", translation: "Trust", type: "noun", frequency: 72 },
+            { rank: 217, arabic: "خَشْيَة", transliteration: "Khashya", translation: "Reverence", type: "noun", frequency: 48 },
+            { rank: 218, arabic: "إِخْلَاص", transliteration: "Ikhlāṣ", translation: "Sincerity", type: "noun", frequency: 3 },
+            { rank: 219, arabic: "عَهْد", transliteration: "ʿAhd", translation: "Covenant", type: "noun", frequency: 50 },
+            { rank: 220, arabic: "وَعْد", transliteration: "Waʿd", translation: "Promise", type: "noun", frequency: 120 },
+            { rank: 221, arabic: "أَمَانَة", transliteration: "Amāna", translation: "Trust", type: "noun", frequency: 5 },
+            { rank: 222, arabic: "شَهَادَة", transliteration: "Shahāda", translation: "Testimony", type: "noun", frequency: 160 },
+            { rank: 223, arabic: "شَاهِد", transliteration: "Shāhid", translation: "Witness", type: "noun", frequency: 81 },
+            { rank: 224, arabic: "مُبِين", transliteration: "Mubīn", translation: "Clear", type: "noun", frequency: 118 },
+            { rank: 225, arabic: "حَمِيد", transliteration: "Ḥamīd", translation: "Praiseworthy", type: "noun", frequency: 17 },
+            { rank: 226, arabic: "وَكِيل", transliteration: "Wakīl", translation: "Trustee", type: "noun", frequency: 14 },
+            { rank: 227, arabic: "قَوِيّ", transliteration: "Qawī", translation: "Strong", type: "noun", frequency: 9 },
+            { rank: 228, arabic: "أَعْلَى", transliteration: "Aʿlā", translation: "Highest", type: "noun", frequency: 27 },
+            { rank: 229, arabic: "أَكْبَر", transliteration: "Akbar", translation: "Greater", type: "noun", frequency: 33 },
+            { rank: 230, arabic: "مُهَيْمِن", transliteration: "Muhaymin", translation: "Guardian", type: "noun", frequency: 1 },
+            { rank: 231, arabic: "جَبَّار", transliteration: "Jabbār", translation: "Compeller", type: "noun", frequency: 1 },
+            { rank: 232, arabic: "بَارِئ", transliteration: "Bāri'", translation: "Evolver", type: "noun", frequency: 3 },
+            { rank: 233, arabic: "مُصَوِّر", transliteration: "Muṣawwir", translation: "Fashioner", type: "noun", frequency: 1 },
+            { rank: 234, arabic: "فَتَحَ", transliteration: "Fataḥa", translation: "Opened", type: "verb", frequency: 41 },
+            { rank: 235, arabic: "حَفِيظ", transliteration: "Ḥafīẓ", translation: "Guardian", type: "noun", frequency: 3 },
+            { rank: 236, arabic: "مَتِين", transliteration: "Matīn", translation: "Firm", type: "noun", frequency: 1 },
+            { rank: 237, arabic: "وَدُود", transliteration: "Wadūd", translation: "Loving", type: "noun", frequency: 2 },
+            { rank: 238, arabic: "مَجِيد", transliteration: "Majīd", translation: "Glorious", type: "noun", frequency: 2 },
+            { rank: 239, arabic: "مُجِيب", transliteration: "Mujīb", translation: "Responsive", type: "noun", frequency: 1 },
+            { rank: 240, arabic: "جَمِيل", transliteration: "Jamīl", translation: "Beautiful", type: "noun", frequency: 1 },
+            { rank: 241, arabic: "كَرِيم", transliteration: "Karīm", translation: "Generous", type: "noun", frequency: 27 },
+            { rank: 242, arabic: "لَطِيف", transliteration: "Laṭīf", translation: "Subtle", type: "noun", frequency: 7 },
+            { rank: 243, arabic: "وَاحِد", transliteration: "Wāḥid", translation: "One", type: "noun", frequency: 70 },
+            { rank: 244, arabic: "صَمَد", transliteration: "Ṣamad", translation: "Eternal", type: "noun", frequency: 1 },
+            { rank: 245, arabic: "قَادِر", transliteration: "Qādir", translation: "Able", type: "noun", frequency: 45 },
+            { rank: 246, arabic: "مُقْتَدِر", transliteration: "Muqtadir", translation: "Omnipotent", type: "noun", frequency: 4 },
+            { rank: 247, arabic: "أَوَّل", transliteration: "Awwal", translation: "First", type: "noun", frequency: 82 },
+            { rank: 248, arabic: "آخِر", transliteration: "Ākhir", translation: "Last", type: "noun", frequency: 34 },
+            { rank: 249, arabic: "ظَاهِر", transliteration: "Ẓāhir", translation: "Manifest", type: "noun", frequency: 3 },
+            { rank: 250, arabic: "بَاطِن", transliteration: "Bāṭin", translation: "Hidden", type: "noun", frequency: 5 },
+            { rank: 251, arabic: "وَالِي", transliteration: "Wālī", translation: "Governor", type: "noun", frequency: 6 },
+            { rank: 252, arabic: "مُتَعَالِي", transliteration: "Mutaʿālī", translation: "Supreme", type: "noun", frequency: 1 },
+            { rank: 253, arabic: "بَرّ", transliteration: "Barr", translation: "Source of goodness", type: "noun", frequency: 3 },
+            { rank: 254, arabic: "تَوَّاب", transliteration: "Tawwāb", translation: "Acceptor of repentance", type: "noun", frequency: 11 },
+            { rank: 255, arabic: "مُنْتَقِم", transliteration: "Muntaqim", translation: "Avenger", type: "noun", frequency: 3 },
+            { rank: 256, arabic: "عَفُوّ", transliteration: "ʿAfuww", translation: "Pardoner", type: "noun", frequency: 5 },
+            { rank: 257, arabic: "رَؤُوف", transliteration: "Ra'ūf", translation: "Compassionate", type: "noun", frequency: 10 },
+            { rank: 258, arabic: "حَسِيب", transliteration: "Ḥasīb", translation: "Reckoner", type: "noun", frequency: 3 },
+            { rank: 259, arabic: "جَلِيل", transliteration: "Jalīl", translation: "Majestic", type: "noun", frequency: 1 },
+            { rank: 260, arabic: "وَاسِع", transliteration: "Wāsiʿ", translation: "All-Encompassing", type: "noun", frequency: 13 },
+            { rank: 261, arabic: "حَكَم", transliteration: "Ḥakam", translation: "Judge", type: "noun", frequency: 1 },
+            { rank: 262, arabic: "خَبِير", transliteration: "Khabīr", translation: "All-Aware", type: "noun", frequency: 45 },
+            { rank: 263, arabic: "حَلِيم", transliteration: "Ḥalīm", translation: "Forbearing", type: "noun", frequency: 15 },
+            { rank: 264, arabic: "عَظِيم", transliteration: "ʿAẓīm", translation: "Magnificent", type: "noun", frequency: 94 },
+            { rank: 265, arabic: "شَكُور", transliteration: "Shakūr", translation: "Appreciative", type: "noun", frequency: 4 },
+            { rank: 266, arabic: "غَنِيّ", transliteration: "Ghanī", translation: "Self-Sufficient", type: "noun", frequency: 18 },
+            { rank: 267, arabic: "مُغْنِي", transliteration: "Mughnī", translation: "Enricher", type: "noun", frequency: 1 },
+            { rank: 268, arabic: "مَانِع", transliteration: "Māniʿ", translation: "Preventer", type: "noun", frequency: 1 },
+            { rank: 269, arabic: "بَاعِث", transliteration: "Bāʿith", translation: "Resurrector", type: "noun", frequency: 1 },
+            { rank: 270, arabic: "وَارِث", transliteration: "Wārith", translation: "Inheritor", type: "noun", frequency: 3 },
+            { rank: 271, arabic: "رَشِيد", transliteration: "Rashīd", translation: "Guide", type: "noun", frequency: 2 },
+            { rank: 272, arabic: "صَبُور", transliteration: "Ṣabūr", translation: "Patient", type: "noun", frequency: 1 },
+            { rank: 273, arabic: "جَامِع", transliteration: "Jāmiʿ", translation: "Gatherer", type: "noun", frequency: 2 },
+            { rank: 274, arabic: "رَقِيب", transliteration: "Raqīb", translation: "Watchful", type: "noun", frequency: 3 },
+            { rank: 275, arabic: "مُحْصِي", transliteration: "Muḥṣī", translation: "Accounter", type: "noun", frequency: 1 },
+            { rank: 276, arabic: "مُبْدِئ", transliteration: "Mubdi'", translation: "Originator", type: "noun", frequency: 2 },
+            { rank: 277, arabic: "مُعِيد", transliteration: "Muʿīd", translation: "Restorer", type: "noun", frequency: 1 },
+            { rank: 278, arabic: "مُحْيِي", transliteration: "Muḥyī", translation: "Giver of life", type: "noun", frequency: 1 },
+            { rank: 279, arabic: "مُمِيت", transliteration: "Mumīt", translation: "Bringer of death", type: "noun", frequency: 1 },
+            { rank: 280, arabic: "حَاجّ", transliteration: "Ḥājj", translation: "Pilgrim", type: "noun", frequency: 1 },
+            { rank: 281, arabic: "حَجّ", transliteration: "Ḥajj", translation: "Pilgrimage", type: "noun", frequency: 11 },
+            { rank: 282, arabic: "صَوْم", transliteration: "Ṣawm", translation: "Fasting", type: "noun", frequency: 14 },
+            { rank: 283, arabic: "رَكَعَ", transliteration: "Rakaʿa", translation: "Bowed", type: "verb", frequency: 13 },
+            { rank: 284, arabic: "حَلَال", transliteration: "Ḥalāl", translation: "Lawful", type: "noun", frequency: 4 },
+            { rank: 285, arabic: "حَرَام", transliteration: "Ḥarām", translation: "Forbidden", type: "noun", frequency: 83 },
+            { rank: 286, arabic: "طَيِّب", transliteration: "Ṭayyib", translation: "Pure", type: "noun", frequency: 31 },
+            { rank: 287, arabic: "خَبِيث", transliteration: "Khabīth", translation: "Evil", type: "noun", frequency: 26 },
+            { rank: 288, arabic: "جَسَد", transliteration: "Jasad", translation: "Body", type: "noun", frequency: 13 },
+            { rank: 289, arabic: "عَقْل", transliteration: "ʿAql", translation: "Intellect", type: "noun", frequency: 49 },
+            { rank: 290, arabic: "رِجْل", transliteration: "Rijl", translation: "Foot", type: "noun", frequency: 13 },
+            { rank: 291, arabic: "رَأْس", transliteration: "Ra's", translation: "Head", type: "noun", frequency: 15 },
+            { rank: 292, arabic: "بِنْت", transliteration: "Bint", translation: "Daughter", type: "noun", frequency: 4 },
+            { rank: 293, arabic: "أُخْت", transliteration: "Ukht", translation: "Sister", type: "noun", frequency: 5 },
+            { rank: 294, arabic: "غُلَام", transliteration: "Ghulām", translation: "Boy", type: "noun", frequency: 13 },
+            { rank: 295, arabic: "دَابَّة", transliteration: "Dābba", translation: "Creature", type: "noun", frequency: 14 },
+            { rank: 296, arabic: "طَيْر", transliteration: "Ṭayr", translation: "Bird", type: "noun", frequency: 18 },
+            { rank: 297, arabic: "سَمَك", transliteration: "Samak", translation: "Fish", type: "noun", frequency: 2 },
+            { rank: 298, arabic: "هَوَاء", transliteration: "Hawā'", translation: "Air", type: "noun", frequency: 40 },
+            { rank: 299, arabic: "سَحَاب", transliteration: "Saḥāb", translation: "Cloud", type: "noun", frequency: 10 },
+            { rank: 300, arabic: "بَرْق", transliteration: "Barq", translation: "Lightning", type: "noun", frequency: 5 }
+        ];
+
+        // AI Learning System - stores word performance
+        class LearningSystem {
+            constructor() {
+                this.loadData();
+            }
+
+            loadData() {
+                const saved = localStorage.getItem('quranVocabData');
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    this.wordStats = data.wordStats || {};
+                    this.streak = data.streak || 0;
+                    this.lastStudyDate = data.lastStudyDate || null;
+                    this.dailyProgress = data.dailyProgress || 0;
+                    this.totalCorrect = data.totalCorrect || 0;
+                    this.totalIncorrect = data.totalIncorrect || 0;
+                } else {
+                    this.wordStats = {};
+                    this.streak = 0;
+                    this.lastStudyDate = null;
+                    this.dailyProgress = 0;
+                    this.totalCorrect = 0;
+                    this.totalIncorrect = 0;
+                }
+                this.checkStreak();
+            }
+
+            saveData() {
+                const data = {
+                    wordStats: this.wordStats,
+                    streak: this.streak,
+                    lastStudyDate: this.lastStudyDate,
+                    dailyProgress: this.dailyProgress,
+                    totalCorrect: this.totalCorrect,
+                    totalIncorrect: this.totalIncorrect
+                };
+                localStorage.setItem('quranVocabData', JSON.stringify(data));
+            }
+
+            checkStreak() {
+                const today = new Date().toDateString();
+                const yesterday = new Date(Date.now() - 86400000).toDateString();
+                
+                if (this.lastStudyDate === today) {
+                    // Already studied today - streak maintained
+                } else if (this.lastStudyDate === yesterday) {
+                    // Studied yesterday - can continue streak
+                } else if (this.lastStudyDate) {
+                    // Streak broken - reset
+                    this.streak = 0;
+                    this.dailyProgress = 0;
+                }
+            }
+
+            updateStreak() {
+                const today = new Date().toDateString();
+                if (this.lastStudyDate !== today) {
+                    this.streak++;
+                    this.lastStudyDate = today;
+                    this.dailyProgress = 0;
+                    this.saveData();
+                }
+            }
+
+            getWordDifficulty(word) {
+                const stats = this.wordStats[word.arabic];
+                if (!stats) return 'new';
+                
+                const accuracy = stats.correct / (stats.correct + stats.incorrect);
+                if (accuracy >= 0.8 && stats.reviews >= 3) return 'mastered';
+                if (stats.reviews >= 1) return 'learning';
+                return 'review';
+            }
+
+            recordAnswer(word, correct) {
+                if (!this.wordStats[word.arabic]) {
+                    this.wordStats[word.arabic] = {
+                        correct: 0,
+                        incorrect: 0,
+                        reviews: 0,
+                        lastReview: Date.now()
+                    };
+                }
+
+                const stats = this.wordStats[word.arabic];
+                if (correct) {
+                    stats.correct++;
+                    this.totalCorrect++;
+                } else {
+                    stats.incorrect++;
+                    this.totalIncorrect++;
+                }
+                stats.reviews++;
+                stats.lastReview = Date.now();
+
+                this.saveData();
+            }
+
+            getDailyWords() {
+                // AI-powered word selection
+                const allWords = quranWords.slice(0, 300);
+                
+                // Categorize words by performance
+                const weakWords = [];
+                const reviewWords = [];
+                const newWords = [];
+                
+                allWords.forEach(word => {
+                    const stats = this.wordStats[word.arabic];
+                    if (!stats) {
+                        newWords.push(word);
+                    } else {
+                        const accuracy = stats.correct / (stats.correct + stats.incorrect);
+                        if (accuracy < 0.5) {
+                            weakWords.push({...word, priority: 3}); // High priority
+                        } else if (accuracy < 0.8) {
+                            reviewWords.push({...word, priority: 2}); // Medium priority
+                        } else {
+                            reviewWords.push({...word, priority: 1}); // Low priority
+                        }
+                    }
+                });
+
+                // Smart selection algorithm
+                let dailySet = [];
+                
+                // 40% weak words (words you struggle with)
+                dailySet.push(...this.selectRandom(weakWords, 10));
+                
+                // 40% review words
+                dailySet.push(...this.selectRandom(reviewWords, 10));
+                
+                // 20% new words
+                dailySet.push(...this.selectRandom(newWords, 5));
+
+                // Fill remaining spots if needed
+                while (dailySet.length < 25) {
+                    const remaining = allWords.filter(w => !dailySet.includes(w));
+                    if (remaining.length === 0) break;
+                    dailySet.push(remaining[Math.floor(Math.random() * remaining.length)]);
+                }
+
+                return dailySet.slice(0, 25);
+            }
+
+            selectRandom(array, count) {
+                const shuffled = array.sort(() => 0.5 - Math.random());
+                return shuffled.slice(0, Math.min(count, array.length));
+            }
+
+            getMasteredCount() {
+                return Object.values(this.wordStats).filter(stats => {
+                    const accuracy = stats.correct / (stats.correct + stats.incorrect);
+                    return accuracy >= 0.8 && stats.reviews >= 3;
+                }).length;
+            }
+
+            getTotalLearned() {
+                return Object.keys(this.wordStats).length;
+            }
+
+            getAccuracy() {
+                const total = this.totalCorrect + this.totalIncorrect;
+                if (total === 0) return 0;
+                return Math.round((this.totalCorrect / total) * 100);
+            }
+        }
+
+        const learningSystem = new LearningSystem();
+        let currentQuestion = 0;
+        let correctAnswers = 0;
+        let incorrectAnswers = 0;
+        let quizWords = [];
+        let currentMode = 'meaning';
+        let answered = false;
+        let newWordsLearned = 0;
+        let reviewWords = 0;
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function updateStats() {
+            document.getElementById('streakDays').textContent = learningSystem.streak;
+            document.getElementById('totalScore').textContent = learningSystem.getAccuracy() + '%';
+            document.getElementById('masteredCount').textContent = learningSystem.getMasteredCount();
+            document.getElementById('totalLearned').textContent = learningSystem.getTotalLearned();
+            document.getElementById('weeklyGoal').textContent = learningSystem.dailyProgress + '/25';
+            
+            const progressPercent = (learningSystem.dailyProgress / 25) * 100;
+            document.getElementById('dailyProgressFill').style.width = progressPercent + '%';
+            document.getElementById('dailyCount').textContent = learningSystem.dailyProgress + '/25 words';
+            
+            if (learningSystem.dailyProgress >= 25) {
+                document.getElementById('dailyProgressText').textContent = '🎉 Daily goal complete! Come back tomorrow!';
+            } else {
+                document.getElementById('dailyProgressText').textContent = 'Complete today\'s set to maintain your streak!';
+            }
+        }
+
+        function startQuiz() {
+            quizWords = learningSystem.getDailyWords();
+            currentQuestion = 0;
+            correctAnswers = 0;
+            incorrectAnswers = 0;
+            answered = false;
+            newWordsLearned = 0;
+            reviewWords = 0;
+            document.getElementById('completionScreen').classList.remove('show');
+            document.querySelector('.flashcard-container').style.display = 'block';
+            document.getElementById('choices').style.display = 'flex';
+            document.getElementById('feedback').classList.remove('show');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            answered = false;
+            const word = quizWords[currentQuestion];
+            const difficulty = learningSystem.getWordDifficulty(word);
+            
+            if (difficulty === 'new') newWordsLearned++;
+            if (difficulty === 'review' || difficulty === 'learning') reviewWords++;
+
+            const cardNumber = document.getElementById('cardNumber');
+            const arabicWord = document.getElementById('arabicWord');
+            const transliteration = document.getElementById('transliteration');
+            const questionText = document.getElementById('questionText');
+            const choicesContainer = document.getElementById('choices');
+            const feedback = document.getElementById('feedback');
+            const nextBtn = document.getElementById('nextBtn');
+            const difficultyBadge = document.getElementById('difficultyBadge');
+
+            // Set difficulty badge
+            difficultyBadge.className = `difficulty-badge difficulty-${difficulty}`;
+            const difficultyText = {
+                'new': 'New',
+                'learning': 'Learning',
+                'mastered': 'Mastered',
+                'review': 'Review'
+            };
+            difficultyBadge.textContent = difficultyText[difficulty];
+
+            cardNumber.textContent = `${currentQuestion + 1}/25`;
+            feedback.classList.remove('show');
+            nextBtn.style.display = 'none';
+
+            if (currentMode === 'meaning') {
+                arabicWord.textContent = word.arabic;
+                transliteration.textContent = word.transliteration;
+                questionText.textContent = 'What does this word mean?';
+
+                const wrongAnswers = quranWords
+                    .filter(w => w.translation !== word.translation)
+                    .sort(() => 0.5 - Math.random())
+                    .slice(0, 3)
+                    .map(w => w.translation);
+
+                const choices = shuffleArray([word.translation, ...wrongAnswers]);
+                
+                choicesContainer.innerHTML = choices.map(choice => 
+                    `<button class="choice-btn" onclick="checkAnswer('${choice.replace(/'/g, "\\'")}', '${word.translation.replace(/'/g, "\\'")}')">${choice}</button>`
+                ).join('');
+            } else {
+                arabicWord.textContent = '?';
+                transliteration.textContent = word.transliteration;
+                questionText.textContent = `Which word means "${word.translation}"?`;
+
+                const wrongAnswers = quranWords
+                    .filter(w => w.arabic !== word.arabic)
+                    .sort(() => 0.5 - Math.random())
+                    .slice(0, 3)
+                    .map(w => w.arabic);
+
+                const choices = shuffleArray([word.arabic, ...wrongAnswers]);
+                
+                choicesContainer.innerHTML = choices.map(choice => 
+                    `<button class="choice-btn" onclick="checkAnswer('${choice}', '${word.arabic}')">${choice}</button>`
+                ).join('');
+            }
+
+            updateStats();
+        }
+
+        function checkAnswer(selected, correct) {
+            if (answered) return;
+            answered = true;
+
+            const word = quizWords[currentQuestion];
+            const buttons = document.querySelectorAll('.choice-btn');
+            const feedback = document.getElementById('feedback');
+            const feedbackIcon = document.getElementById('feedbackIcon');
+            const feedbackText = document.getElementById('feedbackText');
+            const feedbackDetails = document.getElementById('feedbackDetails');
+            const nextBtn = document.getElementById('nextBtn');
+            const arabicWord = document.getElementById('arabicWord');
+
+            buttons.forEach(btn => {
+                btn.classList.add('disabled');
+                if (btn.textContent === correct) {
+                    btn.classList.add('correct');
+                } else if (btn.textContent === selected && selected !== correct) {
+                    btn.classList.add('incorrect');
+                }
+            });
+
+            if (currentMode === 'arabic') {
+                arabicWord.textContent = word.arabic;
+            }
+
+            const isCorrect = selected === correct;
+            learningSystem.recordAnswer(word, isCorrect);
+            
+            if (isCorrect) {
+                learningSystem.dailyProgress++;
+                learningSystem.updateStreak();
+                correctAnswers++;
+                feedback.classList.add('correct');
+                feedback.classList.remove('incorrect');
+                feedbackIcon.textContent = '✓';
+                feedbackText.textContent = 'Correct! Masha\'Allah!';
+                feedbackDetails.textContent = `${word.arabic} (${word.transliteration}) means "${word.translation}"`;
+            } else {
+                incorrectAnswers++;
+                feedback.classList.add('incorrect');
+                feedback.classList.remove('correct');
+                feedbackIcon.textContent = '✗';
+                feedbackText.textContent = 'Not quite';
+                feedbackDetails.textContent = `The correct answer is "${word.translation}". Keep practicing!`;
+            }
+
+            feedback.classList.add('show');
+            nextBtn.style.display = 'block';
+            updateStats();
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < quizWords.length) {
+                showQuestion();
+            } else {
+                showCompletion();
+            }
+        }
+
+        function showCompletion() {
+            const completionScreen = document.getElementById('completionScreen');
+            const finalScore = document.getElementById('finalScore');
+            const completionMessage = document.getElementById('completionMessage');
+            const completionTitle = document.getElementById('completionTitle');
+            const completionIcon = document.getElementById('completionIcon');
+            const flashcard = document.querySelector('.flashcard-container');
+            const choices = document.getElementById('choices');
+            const nextBtn = document.getElementById('nextBtn');
+            const feedback = document.getElementById('feedback');
+
+            flashcard.style.display = 'none';
+            choices.style.display = 'none';
+            nextBtn.style.display = 'none';
+            feedback.style.display = 'none';
+
+            const percentage = Math.round((correctAnswers / quizWords.length) * 100);
+            finalScore.textContent = percentage + '%';
+
+            document.getElementById('finalCorrect').textContent = correctAnswers;
+            document.getElementById('finalIncorrect').textContent = incorrectAnswers;
+            document.getElementById('finalNewWords').textContent = newWordsLearned;
+            document.getElementById('finalReviewWords').textContent = reviewWords;
+
+            if (percentage === 100) {
+                completionIcon.textContent = '🏆';
+                completionTitle.textContent = 'Perfect Score!';
+                completionMessage.textContent = 'Masha\'Allah! You\'ve mastered today\'s words! 🌟';
+            } else if (percentage >= 80) {
+                completionIcon.textContent = '⭐';
+                completionTitle.textContent = 'Excellent Work!';
+                completionMessage.textContent = 'Keep up the amazing progress! 💫';
+            } else if (percentage >= 60) {
+                completionIcon.textContent = '📚';
+                completionTitle.textContent = 'Good Effort!';
+                completionMessage.textContent = 'You\'re improving! Keep practicing! 💪';
+            } else {
+                completionIcon.textContent = '🎯';
+                completionTitle.textContent = 'Keep Learning!';
+                completionMessage.textContent = 'Review these words and try again tomorrow! 📖';
+            }
+
+            completionScreen.classList.add('show');
+            updateStats();
+        }
+
+        function goToHome() {
+            location.reload();
+        }
+
+        // Mode selector
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentMode = this.dataset.mode;
+                startQuiz();
+            });
+        });
+
+        // Next button
+        document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+
+        // Initialize
+        updateStats();
+        startQuiz();
+    </script>
+</body>
+</html>
